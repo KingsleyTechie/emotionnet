@@ -1,0 +1,14 @@
+services:
+  emotionnet:
+    build: .
+    image: emotionnet:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - EMOTIONNET_MODEL=${EMOTIONNET_MODEL:-Laskenta/emotionnet-b0}
+    volumes:
+      - hf-cache:/models/hf
+    restart: unless-stopped
+
+volumes:
+  hf-cache:

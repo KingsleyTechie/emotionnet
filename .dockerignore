@@ -1,0 +1,15 @@
+.git
+.github
+notebooks
+assets
+results
+data
+models
+tests
+training
+examples
+hub_upload
+**/__pycache__
+*.ipynb
+.venv
+venv
