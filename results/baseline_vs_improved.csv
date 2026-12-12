@@ -1,0 +1,14 @@
+metric,baseline_run,improved_run
+best_epoch,23,39
+val_accuracy,0.7740,0.7904
+test_accuracy_no_tta,0.7676,0.7824
+test_accuracy_flip_tta,0.7680,0.7868
+macro_precision,0.7759,0.7916
+macro_recall,0.7680,0.7868
+macro_f1,0.7700,0.7883
+macro_auc,0.9462,0.9478
+f1_happiness,0.8671,0.8750
+f1_sadness,0.6870,0.7160
+f1_anger,0.7401,0.7715
+f1_surprise,0.8649,0.8778
+f1_neutral,0.6909,0.7013
