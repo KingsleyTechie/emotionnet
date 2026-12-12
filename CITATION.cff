@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or model, please cite it as below."
+title: "EmotionNet: Facial Emotion Recognition with an Improved EfficientNet-B0"
+type: software
+authors:
+  - family-names: Ugwumba
+    given-names: Nnaemeka Kingsley
+    email: jolicity2021@gmail.com
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/KingsleyTechie/emotionnet"
+keywords:
+  - facial expression recognition
+  - emotion recognition
+  - EfficientNet
+  - FER-2013
+  - RAF-DB

@@ -1,0 +1,33 @@
+# Model weights, data and face images live outside git
+/models/
+/data/
+/hub_upload/
+*.keras
+*.h5
+*.tflite
+*.onnx
+*.npy
+results/eval/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebooks and editors
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env

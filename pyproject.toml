@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "emotionnet"
+version = "1.0.0"
+description = "Facial emotion recognition (happiness, sadness, anger, surprise, neutral) with a fine-tuned EfficientNet-B0."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nnaemeka Kingsley Ugwumba", email = "jolicity2021@gmail.com" }]
+keywords = ["facial-expression-recognition", "emotion-recognition", "efficientnet", "fer2013", "raf-db",
+            "computer-vision", "tensorflow", "keras", "deep-learning"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+]
+dependencies = [
+  "tensorflow>=2.16",
+  "numpy>=1.24",
+  "pillow>=10.0",
+  "opencv-python-headless>=4.8,<5",
+  "huggingface_hub>=0.23",
+]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9", "pydantic>=2.6"]
+demo = ["gradio>=4.44"]
+train = ["pandas>=2.0", "scikit-learn>=1.3", "matplotlib>=3.7", "seaborn>=0.13"]
+dev = ["emotionnet[api,train]", "pytest>=8", "httpx>=0.27", "ruff>=0.5"]
+all = ["emotionnet[api,demo,train]"]
+
+[project.scripts]
+emotionnet = "emotionnet.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/KingsleyTechie/emotionnet"
+Model = "https://huggingface.co/Laskenta/emotionnet-b0"
+Issues = "https://github.com/KingsleyTechie/emotionnet/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/emotionnet"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["notebooks", "assets", "/.github"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S112", "S311", "UP037", "B905"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E402", "I001"]
+"training/*" = ["E402", "I001"]
+"app/*" = ["S104"]
+"src/emotionnet/cli.py" = ["S104"]
