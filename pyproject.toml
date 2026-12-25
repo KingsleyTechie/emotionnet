@@ -29,7 +29,7 @@ dependencies = [
   "tensorflow>=2.16",
   "numpy>=1.24",
   "pillow>=10.0",
-  "opencv-python-headless>=4.8,<5",
+  "opencv-python-headless>=4.8,<6",
   "huggingface_hub>=0.23",
 ]
 
