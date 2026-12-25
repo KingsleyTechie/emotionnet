@@ -6,11 +6,11 @@ redistributed with it. Download them yourself and follow each dataset's terms.
 * **FER-2013** (Goodfellow et al., 2013): 48 x 48 grayscale faces collected
   from web searches, seven classes.
 * **RAF-DB** (Li, Deng and Du, 2017): aligned colour face photographs, seven
-  basic expression classes. RAF-DB is released for non-commercial research
+  basic expression classes, labelled by many annotators per image. RAF-DB is released for non-commercial research
   after a request to its authors.
 
-The notebook used a Kaggle copy that holds both datasets
-(`petersundayjaja/facial-emotion-recognition2`) with this layout:
+The notebooks used a private Kaggle copy that holds both datasets with this
+layout:
 
 ```
 facial-emotion-recognition2/
@@ -38,12 +38,21 @@ rare (547 FER-2013 images before de-duplication).
 ## Cleaning and split
 
 1. MD5 of every file; images that appear with two different labels are removed
-   entirely, other duplicates are kept once (1,470 removed, 22 conflicts).
+   entirely, other duplicates are kept once. This removes 1,470 files, 61 of them
+   copies of 22 images with conflicting labels.
 2. Files that cannot be decoded are removed (19).
 3. Per class, after shuffling with seed 42: 500 test, 500 validation, up to
    4,000 training images. Only the training set of a short class is topped up
    by repetition.
 4. A check confirms that no MD5 appears in two splits.
+5. Highly similar images are counted: 28 of the 2,500 test images have a training
+   or validation image with a pixel correlation of at least 0.98, and 179 of at
+   least 0.90 (`results/near_duplicates.csv`).
+
+Removal is uneven: surprise loses 13.22% of its files, the other classes 1.38% to
+3.92% (`results/cleaning.csv`). One copy of every duplicate is kept and the classes
+are balanced afterwards. Neither dataset gives usable identity labels, so the same
+person may appear in more than one subset.
 
 ```bat
 python training\prepare_data.py --data-root data\facial-emotion-recognition2 --out data\split.csv

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "emotionnet"
-version = "1.0.0"
+version = "2.0.0"
 description = "Facial emotion recognition (happiness, sadness, anger, surprise, neutral) with a fine-tuned EfficientNet-B0."
 readme = "README.md"
 requires-python = ">=3.10"

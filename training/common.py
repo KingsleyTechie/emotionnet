@@ -51,20 +51,24 @@ def augmentation_block():
     ], name="augmentation")
 
 
-def build_model(num_classes: int = len(CLASSES), size: int = IMG_SIZE, weights: str | None = "imagenet"):
-    """EfficientNet-B0 backbone + GAP, dropout 0.3, dense 256 swish (L2 1e-4), dropout 0.3, softmax."""
+def build_model(num_classes: int = len(CLASSES), size: int = IMG_SIZE, weights: str | None = "imagenet",
+                head: str = "proposed", augment: bool = True):
+    """EfficientNet-B0 with the proposed head (dropout, dense 256, dropout) or the standard one (dropout 0.2)."""
     from tensorflow import keras
     from tensorflow.keras import layers
 
     inputs = keras.Input(shape=(size, size, 3))
-    x = augmentation_block()(inputs)
+    x = augmentation_block()(inputs) if augment else inputs
     base = keras.applications.EfficientNetB0(include_top=False, weights=weights, input_shape=(size, size, 3))
     base.trainable = False
     x = base(x, training=False)  # BatchNorm always in inference mode
     x = layers.GlobalAveragePooling2D()(x)
-    x = layers.Dropout(0.3)(x)
-    x = layers.Dense(256, activation="swish", kernel_regularizer=keras.regularizers.l2(1e-4))(x)
-    x = layers.Dropout(0.3)(x)
+    if head == "proposed":
+        x = layers.Dropout(0.3)(x)
+        x = layers.Dense(256, activation="swish", kernel_regularizer=keras.regularizers.l2(1e-4))(x)
+        x = layers.Dropout(0.3)(x)
+    else:
+        x = layers.Dropout(0.2)(x)
     outputs = layers.Dense(num_classes, activation="softmax", dtype="float32")(x)
     return keras.Model(inputs, outputs, name="EmotionNet_B0"), base
 

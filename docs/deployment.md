@@ -19,15 +19,15 @@ emotionnet predict photo.jpg
 
 ## 2. Publishing your own copy of the weights
 
-1. Download `efficientnetb0_emotion_best.keras` and `class_names.json` from the
-   Kaggle notebook output.
+1. Download `emotionnet_runs/full__s42.keras` from the output of the Kaggle
+   notebook. The script gives it the right name and adds `class_names.json`.
 2. Create a write token at <https://huggingface.co/settings/tokens>.
 3. Run:
 
 ```bat
 pip install huggingface_hub
 huggingface-cli login
-python scripts\push_to_hub.py --model C:\path\to\efficientnetb0_emotion_best.keras --repo-id YOUR_NAME/emotionnet-b0
+python scripts\push_to_hub.py --model C:\path\to\full__s42.keras --repo-id YOUR_NAME/emotionnet-b0
 ```
 
 ## 3. Docker

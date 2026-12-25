@@ -1,15 +1,23 @@
-"""Two stage fine-tuning of EfficientNet-B0 (the improved run of the notebook).
+"""Fine-tuning of EfficientNet-B0 for five facial expressions.
 
     python training/prepare_data.py --data-root data/facial-emotion-recognition2 --out data/split.csv
-    python training/train.py --split data/split.csv --out models
+    python training/train.py --split data/split.csv --out models                                  # proposed method
+    python training/train.py --split data/split.csv --out models/standard --recipe standard       # standard model
 
-Stage 1: head only, 6 epochs, Adam 1e-3.
-Stage 2: whole network with BatchNorm frozen, AdamW (weight decay 1e-4),
-2 epoch warmup to 1e-4 then cosine decay, up to 50 epochs, early stopping on
-validation accuracy (patience 15). Label smoothing 0.1; half of the training
-batches get MixUp (alpha 0.2) or CutMix (alpha 1.0).
-Use --baseline for the first run of the notebook (no MixUp/CutMix, 40 epochs,
-patience 8).
+Recipes
+-------
+proposed     4 epochs head only (Adam 1e-3), then 26 epochs on the whole network with
+             BatchNorm frozen (AdamW, weight decay 1e-4, 2 epoch warmup to 1e-4, cosine
+             decay). Label smoothing 0.1, augmentation, MixUp (alpha 0.2) or CutMix
+             (alpha 1.0) on half of the batches.
+standard     standard head, whole network from the first epoch, 30 epochs, no label
+             smoothing, no augmentation, no mixing.
+v1           recipe of release 1.0.0: 6 head epochs, up to 50 epochs, patience 15.
+v1-baseline  first run of release 1.0.0: no mixing, up to 40 epochs, patience 8.
+
+The other configurations of the ablation, the other networks, the cross dataset
+test, the robustness test and the timing are in
+notebooks/controlled_experiments.ipynb.
 """
 
 from __future__ import annotations
@@ -29,26 +37,40 @@ import pandas as pd
 from common import CLASSES, IMG_SIZE, build_model, load_images, make_dataset
 
 
+RECIPES = {
+    "proposed": dict(head="proposed", augment=True, head_epochs=4, epochs=26, patience=0,
+                     label_smoothing=0.1, mix_prob=0.5),
+    "standard": dict(head="standard", augment=False, head_epochs=0, epochs=30, patience=0,
+                     label_smoothing=0.0, mix_prob=0.0),
+    "v1": dict(head="proposed", augment=True, head_epochs=6, epochs=50, patience=15,
+               label_smoothing=0.1, mix_prob=0.5),
+    "v1-baseline": dict(head="proposed", augment=True, head_epochs=6, epochs=40, patience=8,
+                        label_smoothing=0.1, mix_prob=0.0),
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", default="data/split.csv")
     ap.add_argument("--out", default="models")
     ap.add_argument("--batch-size", type=int, default=64)
-    ap.add_argument("--head-epochs", type=int, default=6)
-    ap.add_argument("--epochs", type=int, default=50)
-    ap.add_argument("--patience", type=int, default=15)
+    ap.add_argument("--recipe", choices=sorted(RECIPES), default="proposed")
+    ap.add_argument("--head-epochs", type=int, help="override the recipe")
+    ap.add_argument("--epochs", type=int, help="fine-tuning epochs, override the recipe")
+    ap.add_argument("--patience", type=int, help="early stopping patience, 0 for none, override the recipe")
     ap.add_argument("--head-lr", type=float, default=1e-3)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
-    ap.add_argument("--label-smoothing", type=float, default=0.1)
-    ap.add_argument("--mix-prob", type=float, default=0.5)
-    ap.add_argument("--baseline", action="store_true", help="first notebook run: no mixing, 40 epochs, patience 8")
+    ap.add_argument("--label-smoothing", type=float, help="override the recipe")
+    ap.add_argument("--mix-prob", type=float, help="share of mixed batches, override the recipe")
     ap.add_argument("--no-mixed-precision", action="store_true")
     ap.add_argument("--weights", default="imagenet", help="backbone start weights: imagenet or none")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args(argv)
-    if args.baseline:
-        args.mix_prob, args.epochs, args.patience = 0.0, 40, 8
+    recipe = RECIPES[args.recipe]
+    for key in ("head_epochs", "epochs", "patience", "label_smoothing", "mix_prob"):
+        if getattr(args, key) is None:
+            setattr(args, key, recipe[key])
 
     import tensorflow as tf
     from tensorflow import keras
@@ -76,11 +98,14 @@ def main(argv: list[str] | None = None) -> int:
     val_ds = make_dataset(images, index, frames["val"], args.batch_size, False)
     steps = int(train_ds.cardinality())
 
-    model, base = build_model(weights=None if args.weights.lower() == "none" else args.weights)
+    model, base = build_model(weights=None if args.weights.lower() == "none" else args.weights,
+                              head=recipe["head"], augment=recipe["augment"])
     loss = keras.losses.CategoricalCrossentropy(label_smoothing=args.label_smoothing)
 
-    model.compile(optimizer=keras.optimizers.Adam(args.head_lr), loss=loss, metrics=["accuracy"])
-    h1 = model.fit(train_ds, validation_data=val_ds, epochs=args.head_epochs, verbose=2)
+    head_history: dict[str, list[float]] = {}
+    if args.head_epochs:
+        model.compile(optimizer=keras.optimizers.Adam(args.head_lr), loss=loss, metrics=["accuracy"])
+        head_history = model.fit(train_ds, validation_data=val_ds, epochs=args.head_epochs, verbose=2).history
 
     base.trainable = True
     for layer in base.layers:
@@ -95,16 +120,16 @@ def main(argv: list[str] | None = None) -> int:
     os.makedirs(args.out, exist_ok=True)
     best_path = os.path.join(args.out, "efficientnetb0_emotion_best.keras")
     t0 = time.time()
-    h2 = model.fit(train_ds, validation_data=val_ds, epochs=args.epochs, verbose=2, callbacks=[
-        keras.callbacks.ModelCheckpoint(best_path, monitor="val_accuracy", save_best_only=True, verbose=1),
-        keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=args.patience, verbose=1),
-        keras.callbacks.CSVLogger(best_path.replace(".keras", "_log.csv")),
-    ])
+    callbacks = [keras.callbacks.ModelCheckpoint(best_path, monitor="val_accuracy", save_best_only=True, verbose=1),
+                 keras.callbacks.CSVLogger(best_path.replace(".keras", "_log.csv"))]
+    if args.patience:
+        callbacks.append(keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=args.patience, verbose=1))
+    h2 = model.fit(train_ds, validation_data=val_ds, epochs=args.epochs, verbose=2, callbacks=callbacks)
     minutes = (time.time() - t0) / 60
 
     with open(os.path.join(args.out, "class_names.json"), "w", encoding="utf-8") as fh:
         json.dump(CLASSES, fh)
-    history = {k: h1.history[k] + h2.history[k] for k in ("accuracy", "val_accuracy", "loss", "val_loss")}
+    history = {k: head_history.get(k, []) + h2.history[k] for k in ("accuracy", "val_accuracy", "loss", "val_loss")}
     with open(os.path.join(args.out, "history.json"), "w", encoding="utf-8") as fh:
         json.dump({"history": history, "head_epochs": args.head_epochs, "finetune_minutes": minutes,
                    "args": vars(args)}, fh, indent=2)

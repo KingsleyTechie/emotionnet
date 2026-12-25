@@ -1,0 +1,11 @@
+source,label,collected,label_conflict_files,after_duplicates,usable,removed_pct,share_before_pct,share_after_pct
+FER2013,anger,4953,22,4726,4726,4.58,11.17,11.03
+FER2013,happiness,8989,6,8794,8794,2.17,20.28,20.53
+FER2013,neutral,6198,7,6050,6050,2.39,13.98,14.12
+FER2013,sadness,6077,17,5920,5920,2.58,13.71,13.82
+FER2013,surprise,4001,9,3261,3259,18.55,9.03,7.61
+RAF-DB,anger,867,0,866,866,0.12,1.96,2.02
+RAF-DB,happiness,5957,0,5956,5946,0.18,13.44,13.88
+RAF-DB,neutral,3203,0,3202,3196,0.22,7.23,7.46
+RAF-DB,sadness,2460,0,2460,2460,0.0,5.55,5.74
+RAF-DB,surprise,1619,0,1619,1619,0.0,3.65,3.78

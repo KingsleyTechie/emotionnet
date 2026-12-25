@@ -31,7 +31,7 @@ demo = gr.Interface(
              gr.Markdown()],
     title="EmotionNet: facial emotion recognition",
     description="EfficientNet-B0 fine-tuned on FER-2013 and RAF-DB. Five classes: happiness, sadness, anger, "
-                "surprise, neutral. 78.7% accuracy on a balanced test set of 2,500 faces. "
+                "surprise, neutral. 78.1% accuracy on a balanced test set of 2,500 faces. "
                 "Images are processed in memory and not stored.",
     flagging_mode="never",
 )

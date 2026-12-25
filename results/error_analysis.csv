@@ -1,0 +1,9 @@
+quantity,value_pct
+top2_accuracy,91.328
+errors_with_true_class_second,60.40905770635501
+ambiguous_share_margin_below_0_2,13.312
+acc_ambiguous,45.25240384615385
+acc_clear,83.13953488372093
+share_of_all_errors_between_sadness_and_neutral,29.327976625273923
+sadness_neutral_mixups_fer_pct,18.7779433681073
+sadness_neutral_mixups_raf_pct,10.516717325227964

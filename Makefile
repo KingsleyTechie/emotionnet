@@ -34,7 +34,7 @@ train:
 	python training/train.py --split data/split.csv --out models
 
 train-baseline:
-	python training/train.py --split data/split.csv --out models/baseline --baseline
+	python training/train.py --split data/split.csv --out models/standard --recipe standard
 
 evaluate:
 	python training/evaluate.py --model models/efficientnetb0_emotion_best.keras --split data/split.csv

@@ -1,23 +1,21 @@
-# Notebook
+# Notebooks
 
-[`efficientnet_b0_facial_emotion_recognition.ipynb`](efficientnet_b0_facial_emotion_recognition.ipynb)
-is the complete Kaggle notebook with its outputs: data inspection, MD5
-de-duplication, balanced split, the baseline run, the improved run (MixUp,
-CutMix, longer schedule), evaluation, per source accuracy and speed tests.
-The final results are the ones saved as `results_B0.json` near the end
-(test accuracy 0.7868, macro F1 0.7883).
+| File | What it is |
+|---|---|
+| [`controlled_experiments.ipynb`](controlled_experiments.ipynb) | Release 2.0.0. Data cleaning, split, similar image search, 69 training runs, robustness, timing, tables and figures. Its results are in [`results/`](../results). |
+| [`v1_efficientnet_b0_facial_emotion_recognition.ipynb`](v1_efficientnet_b0_facial_emotion_recognition.ipynb) | Release 1.0.0, with its outputs: one baseline run and one improved run (test accuracy 0.7868). Its results are in [`results/v1/`](../results/v1). |
 
-The cells after that set up EfficientNet-B1 and B2 comparisons. The B1 run was
-stopped early and is **not** a result of this project.
+The cells at the end of the version 1 notebook set up EfficientNet-B1 and B2
+comparisons. Those runs are **not** results of this project. Its sample training
+batch picture was removed because the dataset images are not redistributed here.
 
-The sample training batch picture was removed from the published copy because
-the dataset images are not redistributed here.
+## Running the controlled experiments on Kaggle
 
-## Running on Kaggle
-
-1. New notebook, File, Import notebook, choose the `.ipynb` file.
-2. Add the dataset `petersundayjaja/facial-emotion-recognition2` (or your own
-   copy of FER-2013 and RAF-DB with the same folder names).
-3. Settings: Accelerator GPU T4 x2, Internet on.
-4. Run all. The model is saved to `/kaggle/working/efficientnetb0_emotion_best.keras`.
-5. Upload it to the Hugging Face Hub with `scripts/push_to_hub.py`.
+1. New notebook, File, Import notebook, choose `controlled_experiments.ipynb`.
+2. Add a dataset with FER2013 and RAF-DB in the layout of [docs/dataset.md](../docs/dataset.md).
+3. Accelerator GPU T4 x2, Internet on.
+4. Save Version, Save & Run All. The run stops by itself before the time limit.
+5. To continue, start a new copy with the previous notebook's output added as an
+   input. Three sessions were needed for all 69 runs.
+6. `emotionnet_results.zip` holds the tables and figures, and
+   `emotionnet_runs/full__s42.keras` is the released model.

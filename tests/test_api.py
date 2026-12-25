@@ -19,7 +19,7 @@ def client(net):
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok", "model_loaded": True, "version": "1.0.0"}
+    assert client.get("/health").json() == {"status": "ok", "model_loaded": True, "version": "2.0.0"}
 
 
 def test_model(client):

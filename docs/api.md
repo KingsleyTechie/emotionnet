@@ -12,7 +12,7 @@ processed in memory and never written to disk.
 ## `GET /health`
 
 ```json
-{"status": "ok", "model_loaded": false, "version": "1.0.0"}
+{"status": "ok", "model_loaded": false, "version": "2.0.0"}
 ```
 
 ## `GET /model`
